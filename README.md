@@ -1,37 +1,28 @@
-# 🐟 gitactionkoi — Koi Animation with Lake Background
+# gitactionkoi
 
-A **beginner-friendly GitHub Action** that generates a beautiful koi fish animation swimming over a handcrafted pixel-art lake. Zero config required — just add one workflow file.
+A GitHub Action that puts a hand-drawn koi animation on your profile. It swims over a pixel-art lake I made. Zero config if you want, fully customizable if you don't.
 
-![Demo](https://raw.githubusercontent.com/Basheer-io/gitactionkoi/main/assets/lake.png)
+## Why this exists
 
----
+I wanted a koi pond on my GitHub profile. Found `git-koi` which generates the fish, but the background was just a simple geometric SVG. Spent a weekend drawing a proper lake — depth variations, ripple clusters, mossy stones, submerged rocks, floating leaves, the works. Wrapped it up so anyone can use it without touching ImageMagick or cron syntax.
 
-## ✨ Features
+## What you get
 
-| Feature | Description |
-|---------|-------------|
-| 🎨 **Handcrafted lake** | 512×512 pixel-art lake with depth, ripples, rocks, shoreline, vegetation |
-| 🐟 **Living koi** | Orange/white/gold koi with natural swimming animation (120 frames) |
-| ⚡ **Zero config** | Works out of the box with built-in lake |
-| 🔧 **Customizable** | Use your own lake, adjust koi count, output directory |
-| 📦 **Two usage modes** | Reusable workflow (simplest) or Composite action (flexible) |
-| 🌙 **Nightly updates** | Schedule automatic regeneration |
+- **A living lake** — 512×512, hand-placed pixels. Dark emerald deeps, turquoise shallows, organic ripples, rocks you can see through the water, vegetation, shoreline transitions.
+- **Koi that actually swim** — 120 frames, oval path, orange/white/gold varieties. The underlying action randomizes the path slightly each run so it never feels static.
+- **Two ways to use it** — drop-in reusable workflow (simplest) or composite action (if you want control).
 
----
+## Quickest start
 
-## 🚀 Quick Start (30 seconds)
-
-### Option 1: Reusable Workflow — *Easiest*
-
-Create `.github/workflows/koi.yml` in **your repo**:
+Create `.github/workflows/koi.yml` in your repo:
 
 ```yaml
-name: 🐟 Daily Koi
+name: Daily Koi
 
 on:
   schedule:
-    - cron: "5 0 * * *"   # Daily at 00:05 UTC
-  workflow_dispatch:      # Manual trigger
+    - cron: "5 0 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -43,175 +34,98 @@ jobs:
       github-token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-**That's it.** Commit → Action runs → `koi/koi.gif` appears in your repo.
+Push. Wait ~30 seconds. You'll have `koi/koi.gif` and `koi/koi.png` in your repo.
 
----
+Embed it anywhere:
 
-### Option 2: Composite Action — *More Control*
+```markdown
+![Koi](https://raw.githubusercontent.com/YOUR-USERNAME/YOUR-REPO/main/koi/koi.gif)
+```
 
-Create `.github/workflows/koi.yml`:
+## If you want more control
+
+Use the composite action directly in your workflow:
 
 ```yaml
-name: 🐟 Custom Koi
-
-on:
-  schedule:
-    - cron: "0 6 * * *"   # Daily at 6 AM UTC
-  workflow_dispatch:
-
-permissions:
-  contents: write
-
 jobs:
   koi:
     runs-on: ubuntu-latest
     steps:
       - uses: Basheer-io/gitactionkoi@main
         with:
-          lake-image: "builtin"        # or "assets/my-lake.png"
-          koi-count: "2"               # 1-5 koi
-          output-dir: "my-koi-folder"  # custom output
-          commit-message: "🐟 Fresh koi!"
+          lake-image: "builtin"      # or "assets/my-lake.png"
+          koi-count: "3"             # 1-5
+          output-dir: "pond"         # default: "koi"
+          commit-message: "🐟 fresh batch"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
 
----
+## Using your own lake
 
-## 📁 What Gets Generated
+Drop a 512×512 PNG at `assets/my-lake.png` in your repo, then point to it:
 
-```
-your-repo/
-├── koi/                    # or your custom output-dir
-│   ├── koi.gif            # Animated koi swimming (120 frames)
-│   ├── koi.png            # Static frame
-│   └── lake.png           # Lake background used
-```
-
-**Embed in your README/profile:**
-
-```markdown
-![Koi](https://raw.githubusercontent.com/YOUR-USERNAME/YOUR-REPO/main/koi/koi.gif)
-```
-
----
-
-## ⚙️ Configuration Options
-
-### Reusable Workflow Inputs
-
-| Input | Type | Default | Description |
-|-------|------|---------|-------------|
-| `lake-image` | string | `assets/lake.png` | Path to lake image. Use `assets/lake.png` for built-in, or `assets/my-lake.png` for your own |
-| `koi-count` | string | `1` | Number of koi (1-5) |
-| `output-dir` | string | `koi` | Output directory |
-| `commit-message` | string | `🐟 Update koi animation` | Commit message |
-| `branch` | string | `""` | Target branch (empty = current) |
-
-### Composite Action Inputs
-
-| Input | Type | Default | Description |
-|-------|------|---------|-------------|
-| `lake-image` | string | `builtin` | `builtin` for included lake, or path like `assets/my-lake.png` |
-| `koi-count` | string | `1` | Number of koi (1-5) |
-| `output-dir` | string | `koi` | Output directory |
-| `commit-message` | string | `🐟 Update koi animation` | Set empty `""` to skip auto-commit |
-| `github-token` | string | **required** | `${{ secrets.GITHUB_TOKEN }}` |
-
----
-
-## 🎨 Using Your Own Lake
-
-1. Add your lake image to your repo: `assets/my-lake.png` (512×512 recommended)
-2. Reference it in the workflow:
-
-**Reusable workflow:**
 ```yaml
+# reusable workflow
+with:
+  lake-image: "assets/my-lake.png"
+
+# composite action
 with:
   lake-image: "assets/my-lake.png"
 ```
 
-**Composite action:**
-```yaml
-with:
-  lake-image: "assets/my-lake.png"
+Other sizes work but 512×512 lines up perfectly with the koi canvas.
+
+## Scheduling
+
+| When | Cron |
+|------|------|
+| Daily midnight UTC | `"5 0 * * *"` |
+| Daily 6 AM UTC | `"0 6 * * *"` |
+| Weekly Monday | `"0 0 * * 1"` |
+| Every 6 hours | `"0 */6 * * *"` |
+
+The `workflow_dispatch` trigger lets you run it manually from the Actions tab anytime.
+
+## What the repo looks like
+
+```
+gitactionkoi/
+├── .github/workflows/
+│   ├── koi-reusable.yml    # call this from other repos
+│   └── test.yml            # self-test
+├── action.yml               # composite action entry point
+├── assets/
+│   ├── lake.png            # the lake (512×512)
+│   └── lake.svg            # original reference
+├── examples/               # copy-paste ready workflows
+│   ├── basic.yml
+│   ├── custom-lake.yml
+│   ├── composite-action.yml
+│   └── multiple-koi.yml
+└── README.md
 ```
 
-> **Tip:** The lake should be 512×512 for perfect alignment. Other sizes work but may crop/scale.
+## Requirements
 
----
-
-## 📅 Scheduling Examples
-
-| Schedule | Cron | Description |
-|----------|------|-------------|
-| Daily midnight | `"5 0 * * *"` | 00:05 UTC daily |
-| Daily 6 AM | `"0 6 * * *"` | 06:00 UTC daily |
-| Weekly Monday | `"0 0 * * 1"` | Monday midnight |
-| Every 6 hours | `"0 */6 * * *"` | 4× daily |
-
----
-
-## 🔐 Required Permissions
-
-Your workflow needs `contents: write` permission:
+Just `contents: write` permission in your workflow. `GITHUB_TOKEN` is automatic.
 
 ```yaml
 permissions:
   contents: write
 ```
 
-The `GITHUB_TOKEN` secret is automatically available — no setup needed.
+## Credits
+
+- **Koi generation**: [yalongwastaken/git-koi](https://github.com/yalongwastaken/git-koi) — does the heavy lifting
+- **Lake**: Drew this myself over a weekend. Took longer than I'd admit.
+- **Inspiration**: Those indie games where you stare at the water for 20 minutes before playing.
+
+## License
+
+MIT. Do whatever.
 
 ---
 
-## 🛠️ Advanced: Multiple Koi with Custom Positions
-
-The underlying `git-koi` action generates 1-5 koi with randomized paths. For precise control, fork and modify the generation step.
-
----
-
-## 📦 Repository Structure
-
-```
-gitactionkoi/
-├── .github/workflows/
-│   └── koi-reusable.yml      # Reusable workflow (call this)
-├── action.yml                 # Composite action (use this)
-├── assets/
-│   ├── lake.png              # Built-in 512×512 handcrafted lake
-│   └── lake.svg              # Original SVG reference
-├── examples/
-│   ├── basic.yml             # Simplest reusable workflow
-│   ├── custom-lake.yml       # Using your own lake
-│   ├── composite-action.yml  # Composite action example
-│   └── multiple-koi.yml      # 3 koi example
-└── README.md                 # This file
-```
-
----
-
-## 🤝 Contributing
-
-1. Fork this repo
-2. Add your lake to `assets/` (512×512, pixel-art style)
-3. Update `examples/` with your use case
-4. Open a PR
-
----
-
-## 📄 License
-
-MIT — Use freely in personal/commercial projects.
-
----
-
-## 🙏 Credits
-
-- **Koi generation**: [yalongwastaken/git-koi](https://github.com/yalongwastaken/git-koi)
-- **Lake pixel art**: Handcrafted by [Basheer-io](https://github.com/Basheer-io)
-- **Inspiration**: Premium indie pixel-art environments
-
----
-
-**Made with ☕ by [Basheer-io](https://github.com/Basheer-io)**
+Made by [Basheer-io](https://github.com/Basheer-io). If you use it and like it, star the repo — lets me know it's not just me staring at koi at 2 AM.
