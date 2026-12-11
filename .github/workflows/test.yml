@@ -1,0 +1,33 @@
+name: Test Koi Generation
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/koi-reusable.yml"
+      - "action.yml"
+      - "assets/**"
+
+permissions:
+  contents: write
+
+jobs:
+  test-reusable:
+    uses: ./.github/workflows/koi-reusable.yml
+    secrets:
+      github-token: ${{ secrets.GITHUB_TOKEN }}
+    with:
+      output-dir: "test-output"
+      commit-message: "Test: generate koi"
+
+  test-composite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: ./  # uses action.yml
+        with:
+          lake-image: "builtin"
+          koi-count: "2"
+          output-dir: "test-composite"
+          commit-message: "Test: composite action"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

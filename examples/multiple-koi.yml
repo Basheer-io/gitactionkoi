@@ -1,0 +1,20 @@
+# .github/workflows/koi.yml
+name: Multiple Koi
+
+on:
+  schedule:
+    - cron: "0 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  koi:
+    uses: Basheer-io/gitactionkoi/.github/workflows/koi-reusable.yml@main
+    with:
+      koi-count: "5"
+      output-dir: "pond"
+      commit-message: "Five koi in the pond"
+    secrets:
+      github-token: ${{ secrets.GITHUB_TOKEN }}

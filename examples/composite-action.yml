@@ -1,0 +1,23 @@
+# .github/workflows/koi.yml
+name: Composite Action Koi
+
+on:
+  schedule:
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  koi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: Basheer-io/gitactionkoi@main
+        with:
+          lake-image: "builtin"
+          koi-count: "3"
+          output-dir: "my-koi"
+          commit-message: "Three koi swimming!"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

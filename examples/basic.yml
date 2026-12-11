@@ -1,0 +1,16 @@
+# .github/workflows/koi.yml
+name: Daily Koi
+
+on:
+  schedule:
+    - cron: "5 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  koi:
+    uses: Basheer-io/gitactionkoi/.github/workflows/koi-reusable.yml@main
+    secrets:
+      github-token: ${{ secrets.GITHUB_TOKEN }}

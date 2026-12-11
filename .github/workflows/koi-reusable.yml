@@ -1,0 +1,105 @@
+name: "🐟 Generate Koi with Lake"
+
+on:
+  workflow_call:
+    inputs:
+      lake-image:
+        description: "Path to lake background image (relative to repo root). Default: built-in lake.png"
+        required: false
+        type: string
+        default: "assets/lake.png"
+      koi-count:
+        description: "Number of koi fish to generate (1-5)"
+        required: false
+        type: string
+        default: "1"
+      output-dir:
+        description: "Directory to output generated files"
+        required: false
+        type: string
+        default: "koi"
+      commit-message:
+        description: "Commit message for generated assets"
+        required: false
+        type: string
+        default: "🐟 Update koi animation"
+      branch:
+        description: "Branch to commit to (default: current branch)"
+        required: false
+        type: string
+        default: ""
+
+    secrets:
+      github-token:
+        description: "GitHub token with contents:write permission"
+        required: true
+
+jobs:
+  generate-koi:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      # ─── Checkout the caller's repo ───
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.github-token }}
+          ref: ${{ inputs.branch != '' && inputs.branch || github.ref_name }}
+
+      # ─── Checkout this action's assets (lake.png) ───
+      - name: Checkout gitactionkoi assets
+        uses: actions/checkout@v4
+        with:
+          repository: Basheer-io/gitactionkoi
+          path: ./gitactionkoi
+          token: ${{ secrets.github-token }}
+
+      # ─── Generate koi animation ───
+      - name: Generate koi
+        id: koi
+        uses: yalongwastaken/git-koi@v1.0.2
+        with:
+          github-token: ${{ secrets.github-token }}
+
+      # ─── Determine lake image path ───
+      - name: Resolve lake image
+        id: lake
+        run: |
+          LAKE="${{ inputs.lake-image }}"
+          # If user provides a path in their repo, use it; otherwise use built-in
+          if [[ "$LAKE" == assets/* ]]; then
+            echo "path=./gitactionkoi/$LAKE" >> $GITHUB_OUTPUT
+          else
+            echo "path=$LAKE" >> $GITHUB_OUTPUT
+          fi
+
+      # ─── Composite lake onto static koi.png ───
+      - name: Composite static koi
+        run: |
+          mkdir -p ${{ inputs.output-dir }}
+          convert "${{ steps.lake.outputs.path }}" koi/koi.png -compose over -composite ${{ inputs.output-dir }}/koi.png
+
+      # ─── Composite lake onto each frame of koi.gif ───
+      - name: Composite animated koi
+        run: |
+          convert "${{ steps.lake.outputs.path }}" null: \( koi/koi.gif -coalesce \) -compose over -layers composite -layers Optimize -loop 0 ${{ inputs.output-dir }}/koi.gif
+
+      # ─── Copy lake to output dir for reference ───
+      - name: Copy lake background
+        run: |
+          cp "${{ steps.lake.outputs.path }}" ${{ inputs.output-dir }}/lake.png
+
+      # ─── Commit & push ───
+      - name: Commit generated assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ${{ inputs.output-dir }}/
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "${{ inputs.commit-message }}"
+            git push
+          fi
